@@ -7,11 +7,11 @@
 .form-control {
     display: flex;
     gap: 0.8em;
-    line-height: 1.1;
 }
 
 .form-control > span {
     flex: 1;
+    line-height: 2.0rem;
 }
 
 input[type="checkbox"] {
@@ -20,9 +20,9 @@ input[type="checkbox"] {
     margin: 0;
 
     border: 2px solid #dddddd;
-    width: 1.4em;
-    height: 1.4em;
-    border-radius: 0.7em;
+    width: 2.0rem;
+    height: 2.0rem;
+    border-radius: 3px;
     transform: translateY(-1px);
 
     display: grid;
@@ -40,6 +40,7 @@ input[type="checkbox"]:checked::before {
     border: solid #4fabc9;
     display: block;
     border-width: 0 2px 2px 0;
+    transform: translateX(-1px);
     transform: rotate(45deg);
 }
 
@@ -52,8 +53,8 @@ input[type="checkbox"]:checked ~ span {
     justify-content: center;
     align-content: center;
     font-size: 10pt;
-    width: 2em;
-    height: 2em;
+    width: 2.0rem;
+    height: 2.0rem;
 }
 
 .todo > :nth-last-child(2) {
