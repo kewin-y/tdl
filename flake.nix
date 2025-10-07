@@ -27,9 +27,6 @@
               pypkgs.flask-cors
             ]))
 
-            pkgs.pgcli
-            pkgs.postgresql
-
             pkgs.prettierd
             pkgs.nodejs_22
             pkgs.typescript-language-server

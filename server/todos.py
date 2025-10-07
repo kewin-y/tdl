@@ -47,7 +47,7 @@ def delete_todo(todo_id: int):
             return jsonify("todo was deleted")
 
 
-@bp.route("/<int:todo_id>", methods=["PATCH"])
+@bp.route("/<int:todo_id>", methods=["PUT"])
 def update_todo(todo_id: int):
     data = request.get_json()
 
