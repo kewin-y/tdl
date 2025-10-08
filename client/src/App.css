@@ -14,6 +14,10 @@
     gap: 1em;
 }
 
+.sign-out {
+    float: right;
+}
+
 hr {
     border: unset;
     border-top: 1px solid #dddddd;

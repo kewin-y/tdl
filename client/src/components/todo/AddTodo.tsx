@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import type { TodoItem } from "../types";
+import type { TodoItem } from "../../types";
 import "./AddTodo.css";
 
 type AddTodoProps = {

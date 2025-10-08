@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import "./EditTodoModal.css";
-import type { TodoItem } from "../types";
+import type { TodoItem } from "../../types";
 
 type EditTodoModalProps = {
     open: boolean;

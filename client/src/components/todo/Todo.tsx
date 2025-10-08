@@ -1,4 +1,4 @@
-import { type TodoItem } from '../types';
+import { type TodoItem } from '../../types';
 import { BsTrash3Fill, BsPencilSquare } from 'react-icons/bs';
 import "./Todo.css";
 import type { ChangeEvent } from "react";

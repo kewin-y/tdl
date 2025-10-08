@@ -1,9 +1,16 @@
-import AddTodo from "./components/AddTodo";
-import { type TodoItem } from "./types";
-import { useRef, useEffect, useReducer, useState } from "react";
-import Todo from "./components/Todo";
-import EditTodoModal from "./components/EditTodoModal";
 import "./App.css";
+import { type TodoItem } from "./types";
+import { useEffect, useReducer, useState } from "react";
+import { createClient, type Session } from "@supabase/supabase-js";
+import Auth from "./components/auth/Auth";
+import AddTodo from "./components/todo/AddTodo";
+import Todo from "./components/todo/Todo";
+import EditTodoModal from "./components/todo/EditTodoModal";
+
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 type TodoAction =
     | { type: 'INIT'; payload: { allTodos: TodoItem[] } }
@@ -31,29 +38,43 @@ function todoItemsReducer(todoItems: TodoItem[], action: TodoAction) {
 }
 
 export default function App() {
+    const [session, setSession] = useState<Session | null>(null);
+
     const [todoItems, dispatch] = useReducer(todoItemsReducer, []);
     const [editingTodo, setEditingTodo] = useState<TodoItem>();
     const [modalOpen, setModalOpen] = useState(false);
-    const effectRun = useRef(false);
 
     useEffect(() => {
-        if (!effectRun.current) {
-            fetch("http://localhost:5000/todos").then(response => {
-                if (!response.ok) {
-                    throw new Error(`Reponse status: ${response.status}`)
-                }
-                return response.json();
-            }).then(data => dispatch({
-                type: "INIT",
-                payload: { allTodos: data }
-            })).catch(error => {
-                if (error instanceof Error) {
-                    console.log(error.message)
-                }
-            });
-            effectRun.current = true;
-        }
-    }, []);
+        // Get session
+        supabase.auth.getSession().then(({ data: { session } }) => { setSession(session) });
+
+        // Setup session change callback function
+        const { data: { subscription }, } = supabase.auth.onAuthStateChange((_event, session) => { setSession(session) })
+
+        return () => subscription.unsubscribe();
+    }, [])
+
+    useEffect(() => {
+        if (!session) return;
+
+        fetch("http://localhost:5000/todos").then(response => {
+            if (!response.ok) {
+                throw new Error(`Reponse status: ${response.status}`)
+            }
+            return response.json();
+        }).then(data => dispatch({
+            type: "INIT",
+            payload: { allTodos: data }
+        })).catch(error => {
+            if (error instanceof Error) {
+                console.log(error.message)
+            }
+        });
+    }, [session]);
+
+    const signOut = async () => {
+        const { _error } = await supabase.auth.signOut();
+    }
 
     const handleAdd = (todo: TodoItem) => {
         dispatch({ type: "ADD_TODO", payload: { todo: todo } });
@@ -87,7 +108,7 @@ export default function App() {
 
     }
 
-    return <div className="container">
+    return session ? <div className="container">
         <AddTodo handleAdd={handleAdd} />
         <hr />
         <EditTodoModal
@@ -110,5 +131,7 @@ export default function App() {
                 />
             ))}
         </ul>
-    </div>;
+        <hr />
+        <button onClick={signOut} className="sign-out">sign out</button>
+    </div> : <Auth supabase={supabase} />;
 }

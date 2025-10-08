@@ -4,7 +4,8 @@
 }
 
 
-button {
+button,
+input[type="submit"] {
     border: none;
     outline: none;
     background-color: #4fabc9;
@@ -14,6 +15,8 @@ button {
     color: white;
 }
 
+input[type="submit"]:focus,
+input[type="submit"]:hover,
 button:focus,
 button:hover {
     background-color: #30819c;
