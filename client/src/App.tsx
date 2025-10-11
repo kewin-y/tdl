@@ -1,5 +1,5 @@
 import "./App.css";
-import { type TodoItem } from "./types";
+import { type TodoItem, type TodoAction } from "./types";
 import { useEffect, useReducer, useState } from "react";
 import { createClient, type Session } from "@supabase/supabase-js";
 import Auth from "./components/auth/Auth";
@@ -12,11 +12,6 @@ const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-type TodoAction =
-    | { type: "INIT"; payload: { allTodos: TodoItem[] } }
-    | { type: "ADD_TODO"; payload: { todo: TodoItem } }
-    | { type: "UPDATE_TODO"; payload: { todo: TodoItem } }
-    | { type: "DELETE_TODO"; payload: { todo: TodoItem } };
 
 function todoItemsReducer(todoItems: TodoItem[], action: TodoAction) {
     switch (action.type) {
