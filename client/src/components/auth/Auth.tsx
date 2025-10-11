@@ -18,20 +18,18 @@ export default function Auth({ supabase }: AuthProps) {
     const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         if (mode === "SIGN_IN") {
-            const { data, error } = await supabase.auth.signInWithPassword({
+            const { error } = await supabase.auth.signInWithPassword({
                 email: email,
                 password: password,
             });
 
-            console.log(data);
             if (error) throw error;
         } else {
-            const { data, error } = await supabase.auth.signUp({
+            const { error } = await supabase.auth.signUp({
                 email: email,
                 password: password,
             });
 
-            console.log(data);
             if (error) throw error;
         }
     };

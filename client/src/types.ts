@@ -3,6 +3,7 @@ export type TodoItem = {
     summary: string;
     completed: boolean;
     inserted_at: Date;
+    user_id: string;
 };
 
 export type TodoAction =

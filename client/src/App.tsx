@@ -12,7 +12,6 @@ const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-
 function todoItemsReducer(todoItems: TodoItem[], action: TodoAction) {
     switch (action.type) {
         case "INIT": {
@@ -62,6 +61,8 @@ export default function App() {
         supabase
             .from("todos")
             .select()
+            .eq("user_id", session.user.id)
+            .order("inserted_at", { ascending: false })
             .then(({ data, error }) => {
                 if (error) throw error;
 
@@ -82,13 +83,18 @@ export default function App() {
     const signOut = async () => {
         const { error } = await supabase.auth.signOut();
 
+        dispatch({
+            type: "INIT",
+            payload: { allTodos: [] },
+        });
+
         if (error) throw error;
     };
 
     const handleAdd = async (summary: string) => {
         const { data, error } = await supabase
             .from("todos")
-            .insert({ summary })
+            .insert({ summary, user_id: session?.user.id })
             .select();
 
         if (error) throw error;
@@ -109,7 +115,8 @@ export default function App() {
         const { error } = await supabase
             .from("todos")
             .delete()
-            .eq("id", todo.id);
+            .eq("id", todo.id)
+            .eq("user_id", session?.user.id);
 
         if (error) {
             console.error("Delete failed:", error.message);
@@ -117,7 +124,11 @@ export default function App() {
         }
     };
 
-    const handleUpdate = async (todo: TodoItem, summary: string, completed: boolean) => {
+    const handleUpdate = async (
+        todo: TodoItem,
+        summary: string,
+        completed: boolean,
+    ) => {
         dispatch({
             type: "UPDATE_TODO",
             payload: { todo: { ...todo, completed, summary } },
@@ -126,7 +137,8 @@ export default function App() {
         const { error } = await supabase
             .from("todos")
             .update({ completed, summary })
-            .eq("id", todo.id);
+            .eq("id", todo.id)
+            .eq("user_id", session?.user.id);
 
         if (error) {
             console.error("Update failed:", error.message);
