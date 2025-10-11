@@ -1,5 +1,6 @@
 export type TodoItem = {
-    id: number;
+    id: string;
     summary: string;
     completed: boolean;
+    inserted_at: Date;
 };

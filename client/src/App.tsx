@@ -13,10 +13,10 @@ const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 type TodoAction =
-    | { type: 'INIT'; payload: { allTodos: TodoItem[] } }
-    | { type: 'ADD_TODO'; payload: { todo: TodoItem } }
-    | { type: 'UPDATE_TODO'; payload: { todo: TodoItem } }
-    | { type: 'DELETE_TODO'; payload: { id: number } };
+    | { type: "INIT"; payload: { allTodos: TodoItem[] } }
+    | { type: "ADD_TODO"; payload: { todo: TodoItem } }
+    | { type: "UPDATE_TODO"; payload: { todo: TodoItem } }
+    | { type: "DELETE_TODO"; payload: { todo: TodoItem } };
 
 function todoItemsReducer(todoItems: TodoItem[], action: TodoAction) {
     switch (action.type) {
@@ -27,10 +27,12 @@ function todoItemsReducer(todoItems: TodoItem[], action: TodoAction) {
             return [...todoItems, action.payload.todo];
         }
         case "DELETE_TODO": {
-            return todoItems.filter(todo => todo.id !== action.payload.id)
+            return todoItems.filter((todo) => todo !== action.payload.todo);
         }
         case "UPDATE_TODO": {
-            return todoItems.map(todo => todo.id === action.payload.todo.id ? action.payload.todo : todo);
+            return todoItems.map((todo) =>
+                todo.id === action.payload.todo.id ? action.payload.todo : todo,
+            );
         }
         default:
             return [...todoItems];
@@ -39,99 +41,136 @@ function todoItemsReducer(todoItems: TodoItem[], action: TodoAction) {
 
 export default function App() {
     const [session, setSession] = useState<Session | null>(null);
-
     const [todoItems, dispatch] = useReducer(todoItemsReducer, []);
     const [editingTodo, setEditingTodo] = useState<TodoItem>();
     const [modalOpen, setModalOpen] = useState(false);
 
     useEffect(() => {
         // Get session
-        supabase.auth.getSession().then(({ data: { session } }) => { setSession(session) });
+        supabase.auth.getSession().then(({ data: { session } }) => {
+            setSession(session);
+        });
 
-        // Setup session change callback function
-        const { data: { subscription }, } = supabase.auth.onAuthStateChange((_event, session) => { setSession(session) })
+        // Setup session-change callback function
+        const {
+            data: { subscription },
+        } = supabase.auth.onAuthStateChange((_event, session) => {
+            setSession(session);
+        });
 
         return () => subscription.unsubscribe();
-    }, [])
+    }, []);
 
     useEffect(() => {
         if (!session) return;
 
-        fetch("http://localhost:5000/todos").then(response => {
-            if (!response.ok) {
-                throw new Error(`Reponse status: ${response.status}`)
-            }
-            return response.json();
-        }).then(data => dispatch({
-            type: "INIT",
-            payload: { allTodos: data }
-        })).catch(error => {
-            if (error instanceof Error) {
-                console.log(error.message)
-            }
-        });
+        supabase
+            .from("todos")
+            .select()
+            .then(({ data, error }) => {
+                if (error) throw error;
+
+                if (!data) return;
+
+                const todos: TodoItem[] = data.map((todo) => ({
+                    ...todo,
+                    inserted_at: new Date(todo.inserted_at!),
+                }));
+
+                dispatch({
+                    type: "INIT",
+                    payload: { allTodos: todos },
+                });
+            });
     }, [session]);
 
     const signOut = async () => {
-        const { _error } = await supabase.auth.signOut();
-    }
+        const { error } = await supabase.auth.signOut();
 
-    const handleAdd = (todo: TodoItem) => {
+        if (error) throw error;
+    };
+
+    const handleAdd = async (summary: string) => {
+        const { data, error } = await supabase
+            .from("todos")
+            .insert({ summary })
+            .select();
+
+        if (error) throw error;
+
+        if (!data) return;
+
+        const todo = {
+            ...data[0],
+            inserted_at: new Date(data[0].inserted_at!),
+        };
+
         dispatch({ type: "ADD_TODO", payload: { todo: todo } });
     };
 
-    const handleDelete = (id: number) => {
-        dispatch({ type: "DELETE_TODO", payload: { id: id } })
+    const handleDelete = async (todo: TodoItem) => {
+        dispatch({ type: "DELETE_TODO", payload: { todo } });
+
+        const { error } = await supabase
+            .from("todos")
+            .delete()
+            .eq("id", todo.id);
+
+        if (error) {
+            console.error("Delete failed:", error.message);
+            dispatch({ type: "ADD_TODO", payload: { todo: todo } });
+        }
     };
 
-    const handleUpdate = async (todo: TodoItem) => {
-        const { id, ...body } = todo;
+    const handleUpdate = async (todo: TodoItem, summary: string, completed: boolean) => {
+        dispatch({
+            type: "UPDATE_TODO",
+            payload: { todo: { ...todo, completed, summary } },
+        });
 
-        try {
-            const response = await fetch(`http://localhost:5000/todos/${id}`, {
-                method: "PUT",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(body)
-            });
-            if (!response.ok) {
-                throw new Error(`Reponse status: ${response.status}`)
-            }
+        const { error } = await supabase
+            .from("todos")
+            .update({ completed, summary })
+            .eq("id", todo.id);
 
+        if (error) {
+            console.error("Update failed:", error.message);
             dispatch({ type: "UPDATE_TODO", payload: { todo: todo } });
-        } catch (error: unknown) {
-            if (error instanceof Error) {
-                console.log(error.message);
-            }
         }
+    };
 
-    }
-
-    return session ? <div className="container">
-        <AddTodo handleAdd={handleAdd} />
-        <hr />
-        <EditTodoModal
-            open={modalOpen}
-            todo={editingTodo}
-            modalClose={() => { setModalOpen(false) }}
-            handleUpdate={handleUpdate}
-        />
-        <ul className="todo-list">
-            {todoItems.map((todoItem) => (
-                <Todo
-                    todoItem={todoItem}
-                    handleDelete={handleDelete}
-                    handleUpdate={handleUpdate}
-                    onEdit={() => {
-                        setEditingTodo(todoItem);
-                        setModalOpen(true);
-                    }}
-                    key={todoItem.id}
-                />
-            ))}
-        </ul>
-        <hr />
-        <button onClick={signOut} className="sign-out">sign out</button>
-    </div> : <Auth supabase={supabase} />;
+    return session ? (
+        <div className="container">
+            <AddTodo handleAdd={handleAdd} />
+            <hr />
+            <EditTodoModal
+                open={modalOpen}
+                todo={editingTodo}
+                modalClose={() => {
+                    setModalOpen(false);
+                }}
+                handleUpdate={handleUpdate}
+            />
+            <ul className="todo-list">
+                {todoItems.map((todoItem) => (
+                    <Todo
+                        todo={todoItem}
+                        handleDelete={handleDelete}
+                        handleUpdate={handleUpdate}
+                        onEdit={() => {
+                            setEditingTodo(todoItem);
+                            setModalOpen(true);
+                        }}
+                        key={todoItem.id}
+                    />
+                ))}
+            </ul>
+            <hr />
+            <button onClick={signOut} className="sign-out">
+                sign out
+            </button>
+        </div>
+    ) : (
+        <Auth supabase={supabase} />
+    );
 }

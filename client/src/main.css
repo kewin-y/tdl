@@ -1,26 +1,27 @@
 * {
-    font-family: sans-serif;
+    font-family: "Geist", sans-serif;
     font-size: 11pt;
 }
 
-
-button,
-input[type="submit"] {
+:is(button, input[type="submit"]) {
+    font-weight: normal;
     border: none;
     outline: none;
     background-color: #4fabc9;
     border-radius: 3px;
     padding: 0.8em;
-    font-weight: bold;
     color: white;
+    cursor: pointer;
 }
 
-input[type="submit"]:focus,
-input[type="submit"]:hover,
-button:focus,
-button:hover {
+:is(button, input[type="submit"]):is(:hover, :focus) {
     background-color: #30819c;
-    cursor: pointer;
+}
+
+:is(button, input[type="submit"]):disabled {
+    cursor: not-allowed;
+    background-color: #eee;
+    color: #000;
 }
 
 input[type="text"] {

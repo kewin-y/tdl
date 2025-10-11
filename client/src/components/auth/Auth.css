@@ -1,0 +1,4 @@
+.change-mode:hover {
+    text-decoration: underline;
+    cursor: pointer;
+}
