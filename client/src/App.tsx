@@ -158,24 +158,29 @@ export default function App() {
                 }}
                 handleUpdate={handleUpdate}
             />
-            <ul className="todo-list">
-                {todoItems.map((todoItem) => (
-                    <Todo
-                        todo={todoItem}
-                        handleDelete={handleDelete}
-                        handleUpdate={handleUpdate}
-                        onEdit={() => {
-                            setEditingTodo(todoItem);
-                            setModalOpen(true);
-                        }}
-                        key={todoItem.id}
-                    />
-                ))}
-            </ul>
+            {todoItems.length > 0 ? (
+                <ul className="todo-list">
+                    {todoItems.map((todoItem) => (
+                        <Todo
+                            todo={todoItem}
+                            handleDelete={handleDelete}
+                            handleUpdate={handleUpdate}
+                            onEdit={() => {
+                                setEditingTodo(todoItem);
+                                setModalOpen(true);
+                            }}
+                            key={todoItem.id}
+                        />
+                    ))}
+                </ul>
+            ) : (
+                <span>no todos...</span>
+            )}
             <hr />
-            <button onClick={signOut} className="sign-out">
+            <span onClick={signOut} className="sign-out">
                 sign out
-            </button>
+            </span>
+            <span className="tdl">thanks for using tdl :)</span>
         </div>
     ) : (
         <Auth supabase={supabase} />

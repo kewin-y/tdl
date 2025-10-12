@@ -15,11 +15,22 @@
 }
 
 .sign-out {
+    float: left;
+    text-decoration: underline;
+    text-decoration-color: #888;
+}
+
+.sign-out:hover {
+    cursor: pointer;
+    text-decoration-color: #000;
+}
+
+.tdl {
     float: right;
 }
 
 hr {
     border: unset;
-    border-top: 1px solid #dddddd;
+    border-top: 1px solid #888;
     margin: 0.8rem 0;
 }

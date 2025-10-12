@@ -5,29 +5,31 @@
 
 :is(button, input[type="submit"]) {
     font-weight: normal;
-    border: none;
-    outline: none;
-    background-color: #4fabc9;
-    border-radius: 3px;
-    padding: 0.8em;
-    color: white;
+    border: 1px solid #49d168;
+    background-color: #70ef8e;
+    border-radius: 5px;
+    padding: 0.5em;
+    color: #062d0e;
     cursor: pointer;
 }
 
 :is(button, input[type="submit"]):is(:hover, :focus) {
-    background-color: #30819c;
+    background-color: #;
+    border: 1px solid #33cc57;
+    background-color: #5eed80;
 }
 
 :is(button, input[type="submit"]):disabled {
     cursor: not-allowed;
     background-color: #eee;
+    border: 1px solid #888;
     color: #000;
 }
 
-input[type="text"] {
-    background-color: #eeeeee;
-    padding: 0 0.8em;
+:is(input[type="text"], input[type="password"], input[type="email"]) {
+    padding: 0.5em;
     outline: none;
-    border: none;
-    border-radius: 3px;
+    border: 1px solid #888;
+    color: black;
+    border-radius: 5px;
 }

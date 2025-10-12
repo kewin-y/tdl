@@ -5,11 +5,7 @@ import "./Todo.css";
 type TodoProps = {
     todo: TodoItem;
     handleDelete: (todo: TodoItem) => void;
-    handleUpdate: (
-        todo: TodoItem,
-        summary: string,
-        completed: boolean,
-    ) => void;
+    handleUpdate: (todo: TodoItem, summary: string, completed: boolean) => void;
     onEdit: () => void;
 };
 
@@ -27,11 +23,7 @@ export default function Todo({
                     checked={todo.completed}
                     id={`todo-${todo.id}`}
                     onChange={(e) =>
-                        handleUpdate(
-                            todo,
-                            todo.summary,
-                            e.target.checked,
-                        )
+                        handleUpdate(todo, todo.summary, e.target.checked)
                     }
                 />
                 <span>{todo.summary}</span>
@@ -40,7 +32,7 @@ export default function Todo({
                 <BsPencilSquare />
             </button>
             <button onClick={() => handleDelete(todo)} className="delete">
-                <BsTrash3Fill />
+                <span>&times;</span>
             </button>
         </li>
     );
