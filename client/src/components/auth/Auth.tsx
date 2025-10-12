@@ -1,12 +1,7 @@
 import "./Auth.css";
 import { type SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import {
-    ToastContainer,
-    toast,
-    Bounce,
-    type CloseButtonProps,
-} from "react-toastify";
+import { ToastContainer, toast, Bounce } from "react-toastify";
 
 type AuthProps = {
     supabase: SupabaseClient;

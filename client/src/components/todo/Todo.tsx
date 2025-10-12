@@ -1,5 +1,5 @@
 import { type TodoItem } from "../../types";
-import { BsTrash3Fill, BsPencilSquare } from "react-icons/bs";
+import { BsPencilSquare } from "react-icons/bs";
 import "./Todo.css";
 
 type TodoProps = {
