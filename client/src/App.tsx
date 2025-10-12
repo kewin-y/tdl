@@ -18,7 +18,7 @@ function todoItemsReducer(todoItems: TodoItem[], action: TodoAction) {
             return action.payload.allTodos;
         }
         case "ADD_TODO": {
-            return [...todoItems, action.payload.todo];
+            return [action.payload.todo, ...todoItems];
         }
         case "DELETE_TODO": {
             return todoItems.filter((todo) => todo !== action.payload.todo);
